@@ -42,7 +42,7 @@ app.post('/api/chat', async (req, res) => {
     }
 
     const response = await fetch(
-      `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${encodeURIComponent(MODEL)}`,
+      `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${MODEL}`,
       {
         method: 'POST',
         headers: {
