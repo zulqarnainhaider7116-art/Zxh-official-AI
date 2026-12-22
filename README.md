@@ -1,43 +1,40 @@
 # ZXH-OFFICIAL AI
 
-Gemini Live 1 voice-assistant starter for Android, with a lavender Liquid Glass interface and selectable female/male voices.
+Free bilingual AI chat assistant with browser/device speech input and output.
 
 ## Stack
-- Vite + Capacitor 7 Android shell
-- Gemini Live 1 via Live Interactions API / WebRTC
-- Node.js token service
-- GitHub Actions debug APK workflow
+- Vite + Capacitor Android shell
+- Cloudflare Workers AI REST API (free daily allocation, subject to provider limits)
+- Device/browser Web Speech APIs for speech recognition and speech synthesis
+- Vercel Node.js backend keeps the Cloudflare token private
 
 ## Configure the backend
-Deploy the `backend/` directory to a Node.js host. Set these environment variables on the host:
-- `GEMINI_API_KEY`: your server-side Gemini API key
-- `ALLOWED_ORIGIN`: allowed web origin (for native app, the service also accepts requests without an Origin header and https://localhost)
-- `PORT`: optional, defaults to 8080
+Deploy the `backend/` directory to Vercel. Set these environment variables in the backend project:
+- `CLOUDFLARE_ACCOUNT_ID`: your Cloudflare account ID
+- `CLOUDFLARE_API_TOKEN`: secret token with Workers AI Read and Workers AI Edit permissions
+- `ALLOWED_ORIGIN`: frontend origin, for example `https://zxh-official-assistant.vercel.app`
 
-Never put the Gemini API key in the app, GitHub source, or Vite environment. The service creates interactions with `store: false` and issues interaction-scoped auth tokens. A basic per-IP rate limit is included; add real user authentication before public production use.
+Create the token from Cloudflare Dashboard → Workers AI → Use REST API. Keep it private; never put it in frontend code, GitHub source, or Vite variables.
 
-Check `https://YOUR-BACKEND-DOMAIN/health` before proceeding.
+The backend uses `@cf/meta/llama-3.1-8b-instruct`. Cloudflare's free daily allocation is limited and provider limits/model availability can change.
+
+Check `https://YOUR-BACKEND-DOMAIN/health`.
+
+## Configure the frontend
+Set `VITE_API_BASE_URL` on the frontend Vercel project to the backend base URL, then redeploy.
 
 ## Build Android APK
-1. Add a GitHub Actions repository secret named `VITE_TOKEN_API_URL` with the backend base URL (no trailing slash).
+1. Add a GitHub Actions repository secret named `VITE_API_BASE_URL` with the backend base URL (no trailing slash).
 2. Open **Actions → Build Android APK → Run workflow**.
 3. Download the `ZXH-OFFICIAL-AI-debug-apk` artifact from the successful run.
-4. Install the APK on Android and grant microphone permission.
 
-The workflow builds the web bundle, generates the Capacitor Android project, adds Internet and microphone permissions, and builds a debug APK.
+Voice recognition depends on browser/WebView support and Android speech services. If voice input is unavailable, type your message. Spoken output uses voices installed on the device; male/female availability and Urdu quality vary by device.
 
 ## Local development
-Requires Node.js 20+ and Android tooling if building locally:
+Requires Node.js 20+:
 ```bash
 npm install
 cp .env.example .env
-# Set VITE_TOKEN_API_URL in .env
+# Set VITE_API_BASE_URL in .env
 npm run dev
 ```
-
-## Voice options
-- Female: Kore
-- Male: Puck
-
-## Current starter scope
-Live voice and the initial dashboard are scaffolded. Camera/video, persistent chat history, reminders, and image generation are not yet implemented. Validate Gemini SDK/API compatibility and Urdu voice behavior against the current Gemini account/model before production release.
