@@ -14,13 +14,13 @@ app.innerHTML = `
 
 const $ = id => document.getElementById(id);
 let live=null, stream=null, muted=false, transcriptParts=[];
-const apiBase=(import.meta.env.VITE_TOKEN_API_URL||'').replace(/\/$/,'');
+const apiBase='';
 const setStatus=s=>{ $('status').textContent=s; $('listening').textContent=s; };
 async function connect(){
- if(!apiBase) throw new Error('Backend URL is not configured. Set VITE_TOKEN_API_URL before building.');
+ 
  setStatus('Requesting microphone…');
  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
- const res=await fetch(`${apiBase}/api/live-session`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({voice:$('voice').value})});
+ const res=await fetch('/api/live-session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({voice:$('voice').value})});
  if(!res.ok) throw new Error(`Session service error (${res.status})`);
  const {interactionId,authToken}=await res.json();
  const ai=new GoogleGenAI({apiKey:authToken,apiVersion:'v1beta'});
