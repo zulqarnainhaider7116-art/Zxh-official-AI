@@ -129,7 +129,6 @@ async function transcribeAudio(file) {
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.text) throw new Error(data.error || `Transcription error (${response.status})`);
-    history.push({ role: 'user', content: data.text }); renderHistory();
     busy = false; await askAI(data.text);
   } catch (error) { setStatus(error.message || 'Could not transcribe audio'); busy = false; }
 }
