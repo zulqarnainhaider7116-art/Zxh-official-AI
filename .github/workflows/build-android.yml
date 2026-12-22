@@ -21,10 +21,10 @@ jobs:
         run: npm install
       - name: Configure API endpoint
         env:
-          TOKEN_API_URL: ${{ secrets.VITE_TOKEN_API_URL }}
+          API_BASE_URL: ${{ secrets.VITE_API_BASE_URL }}
         run: |
-          if [ -z "$TOKEN_API_URL" ]; then echo "Missing GitHub secret VITE_TOKEN_API_URL"; exit 1; fi
-          printf 'VITE_TOKEN_API_URL=%s\n' "$TOKEN_API_URL" > .env
+          if [ -z "$API_BASE_URL" ]; then echo "Missing GitHub secret VITE_API_BASE_URL"; exit 1; fi
+          printf 'VITE_API_BASE_URL=%s\n' "$API_BASE_URL" > .env
       - name: Build web assets
         run: npm run build
       - name: Add Android platform if absent
@@ -34,7 +34,7 @@ jobs:
       - name: Ensure microphone permissions
         run: |
           MANIFEST=android/app/src/main/AndroidManifest.xml
-          sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET" /><uses-permission android:name="android.permission.RECORD_AUDIO" /><uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" /><application#' "$MANIFEST"
+          sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET" /><uses-permission android:name="android.permission.RECORD_AUDIO" /><application#' "$MANIFEST"
       - name: Build debug APK
         working-directory: android
         run: chmod +x gradlew && ./gradlew assembleDebug
