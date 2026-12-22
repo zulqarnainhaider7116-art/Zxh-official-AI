@@ -12,6 +12,7 @@ app.innerHTML = `
 <section class="quick"><h2>Quick tools</h2><div class="tools"><button data-prompt="Explain this clearly in simple words.">✧ <span>Explain</span></button><button data-prompt="Help me translate between Urdu and English.">文 <span>Translate</span></button><button data-prompt="Help me brainstorm creative ideas.">✎ <span>Ideas</span></button><button data-prompt="Help me plan my day and set priorities.">◷ <span>Plan</span></button></div></section>
 </main><footer>POWERED BY GEMINI LIVE 1 <span>•</span> BUILT BY ZXH-OFFICIAL</footer></div><audio id="remoteAudio" autoplay playsinline></audio>`;
 
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || (Capacitor.isNativePlatform() ? 'https://zxh-official-ai-api.vercel.app' : '')).replace(/\/$/, '');
 const $ = id => document.getElementById(id);
 let live=null, stream=null, muted=false, transcriptParts=[];
 const setStatus=s=>{ $('status').textContent=s; $('listening').textContent=s; };
@@ -19,7 +20,7 @@ async function connect(){
  
  setStatus('Requesting microphone…');
  stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
- const res=await fetch('/api/live-session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({voice:$('voice').value})});
+ const res=await fetch(`${API_BASE_URL}/api/live-session`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({voice:$('voice').value})});
  if(!res.ok) throw new Error(`Session service error (${res.status})`);
  const {interactionId,authToken}=await res.json();
  const ai=new GoogleGenAI({apiKey:authToken,apiVersion:'v1beta'});
