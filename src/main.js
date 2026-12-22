@@ -14,7 +14,6 @@ app.innerHTML = `
 
 const $ = id => document.getElementById(id);
 let live=null, stream=null, muted=false, transcriptParts=[];
-const apiBase='';
 const setStatus=s=>{ $('status').textContent=s; $('listening').textContent=s; };
 async function connect(){
  
